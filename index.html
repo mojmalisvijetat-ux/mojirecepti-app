@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rezepttagebuch</title>
+
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#eaf4ff">
+
+<style>
+body {
+  font-family: Arial;
+  background: #eaf4ff;
+  padding: 15px;
+  color: #223046;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.section {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #d7e3f2;
+}
+
+h1 { margin-bottom: 5px; }
+.subtitle { color: #5b6b80; font-size: 14px; }
+
+input, textarea, select, button {
+  width: 100%;
+  padding: 8px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid #bfd0e3;
+}
+
+textarea { min-height: 80px; }
+
+button {
+  margin-top: 10px;
+  cursor: pointer;
+  background: #dceeff;
+}
+
+button:hover { background: #cfe6ff; }
+
+.save { background: #dff5df; }
+
+.result {
+  background: #f8fbff;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.entry {
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+  border: 1px solid #d7e3f2;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Rezepttagebuch</h1>
+<p class="subtitle">Ernährung und Reaktionen im Überblick</p>
+
+<div class="section">
+<h2>1. Tages-Eintrag</h2>
+
+<label>Datum</label>
+<input id="datum" type="date">
+
+<label>Mahlzeit</label>
+<select id="mahlzeit">
+<option>Frühstück</option>
+<option>Mittag</option>
+<option>Abendessen</option>
+<option>Snack</option>
+</select>
+
+<label>Was gegessen</label>
+<textarea id="essen"></textarea>
+
+<label>Reaktion</label>
+<select id="reaktion">
+<option>Gut</option>
+<option>Neutral</option>
+<option>Schlecht</option>
+</select>
+
+<label>Symptome danach</label>
+<textarea id="symptome"></textarea>
+
+<label>Bemerkung</label>
+<textarea id="bem"></textarea>
+
+<button onclick="generiere()">Eintrag generieren</button>
+<button onclick="speichern()" class="save">Speichern</button>
+
+<div id="output" class="result"></div>
+</div>
+
+<div class="section">
+<h2>2. Analyse</h2>
+<div id="analyse" class="result"></div>
+</div>
+
+<div class="section">
+<h2>3. Einträge</h2>
+<div id="liste"></div>
+</div>
+
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("rezept_v1")) || [];
+
+function generiere() {
+  let d = datum.value;
+  let m = mahlzeit.value;
+  let e = essen.value;
+  let r = reaktion.value;
+  let s = symptome.value;
+  let b = bem.value;
+
+  let text = "DATUM: " + d + "\n";
+  text += m + ": " + e + "\n";
+  text += "Reaktion: " + r + "\n";
+  if(s) text += "Symptome: " + s + "\n";
+  if(b) text += "Bemerkung: " + b;
+
+  output.textContent = text;
+  return text;
+}
+
+function speichern() {
+  let eintrag = {
+    datum: datum.value,
+    mahlzeit: mahlzeit.value,
+    essen: essen.value,
+    reaktion: reaktion.value,
+    symptome: symptome.value,
+    bem: bem.value,
+    text: generiere()
+  };
+
+  data.push(eintrag);
+  localStorage.setItem("rezept_v1", JSON.stringify(data));
+  anzeigen();
+}
+
+function anzeigen() {
+  liste.innerHTML = "";
+  data.slice().reverse().forEach(e => {
+    liste.innerHTML += "<div class='entry'>" + e.text + "</div>";
+  });
+
+  analyse();
+}
+
+function analyse() {
+  let gut = data.filter(e => e.reaktion === "Gut").length;
+  let neutral = data.filter(e => e.reaktion === "Neutral").length;
+  let schlecht = data.filter(e => e.reaktion === "Schlecht").length;
+
+  analyse.innerHTML =
+    "Gut: " + gut + "<br>" +
+    "Neutral: " + neutral + "<br>" +
+    "Schlecht: " + schlecht;
+}
+
+anzeigen();
+</script>
+
+</body>
+</html>
